@@ -52,8 +52,8 @@ time.
   language
 - **[The ledger](The-ledger)** &mdash; what "the ledger" actually is, and the lifecycle every
   recommendation moves through
-- **[The rules](The-rules)** &mdash; the compliance, targeting, creative, naming, and budget files every
-  mode reads live before it does anything
+- **[The rules](The-rules)** &mdash; the compliance, targeting, creative, naming, budget, and tracking
+  files every mode reads live before it does anything
 - **[Data access](Data-access)** &mdash; the two channels into Riteangle's real performance numbers, and
   the one boundary that never gets crossed
 - **[Why it's built this way](Safety-and-guardrails)** &mdash; the safety reasoning behind the design

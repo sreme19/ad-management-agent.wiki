@@ -1,6 +1,6 @@
 # The rules
 
-Every skill reads five files under `rules/` live, every time &mdash; never from memory, and never
+Every skill reads six files under `rules/` live, every time &mdash; never from memory, and never
 restated inside a skill file. If a rule gets refined mid-conversation, the skill edits the file in place
 in the same turn; these are living documents, not a snapshot taken once and reused forever. This mirrors
 `job-hunt-agent`'s own pattern (its `research.py` fit filter and `draft.py` style rules work the same
@@ -14,8 +14,9 @@ flowchart TB
     Creative["rules/creative-style.md\ntone, taglines, first-party stats,\nvisual identity, competitors"]
     Naming["rules/naming.md\ncampaign/ad-set/ad naming,\nalready in production use"]
     Budget["rules/budget.md\noperating envelope,\nkill/double rule"]
+    Tracking["rules/tracking.md\nUTM scheme, pre-/post-launch\nverification checklist"]
 
-    Setup["ad-setup-loop"] --> Compliance & Targeting & Creative & Naming & Budget
+    Setup["ad-setup-loop"] --> Compliance & Targeting & Creative & Naming & Budget & Tracking
     Audit["ad-audit"] --> Budget
     Ideation["ad-ideation"] --> Compliance & Targeting & Creative & Budget
     Intake["ad-intake"] --> Compliance & Creative
@@ -83,6 +84,33 @@ spend of ₹800&ndash;1,200 per active ad set &mdash; below that, the platform's
 rarely exits its learning phase. The **kill/double rule**: pause a losing ad set after 3&ndash;5 days or
 50&ndash;100 events, whichever comes first, and move its budget to whatever's winning. This file also
 carries the `MIN_SAMPLE = 30` confidence floor `ad-audit` inherits from `pocket-dating-coach` itself.
+
+## `rules/tracking.md` &mdash; the UTM scheme, and why it's now a hard gate
+
+Added 2026-08-21, after an incident where **zero of 54** Snap-attributed installs over a full week
+carried an ad-level id &mdash; every one of them landed in `pocket-dating-coach`'s admin dashboard with
+a blank "Ad" column, permanently unattributable, because the ad's own destination URL never had
+`utm_id` appended and the code comment's assumption that "Snapchat appends it automatically" turned out
+not to hold. A separate, compounding bug: this repo's own naming convention had previously told people
+to put the Snap ad id in `utm_content`, but `pocket-dating-coach`'s join code only ever reads `utm_id`
+for Snap &mdash; so even a correctly-filled-in `utm_content` would never have shown up as an ad name.
+
+The corrected URL every ad must carry:
+
+```
+https://www.riteangle.dating/get?utm_source={snapchat|meta}&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_term={{adSet.id}}&utm_id={{ad.id}}&utm_content={{ad.name}}
+```
+
+`utm_id={{ad.id}}` is now set explicitly on every ad's own Website URL field &mdash; never assumed. Two
+checks are non-negotiable parts of `ad-setup-loop`'s procedure, not optional follow-up:
+
+- **Pre-launch** (before any spend): open the ad's actual Website URL field and confirm every macro is
+  present and set at the ad level, then click the ad's own preview/swipe-up link and confirm every
+  macro resolved to a real value &mdash; not blank, not a literal `{{adSet.id}}`/`{{ad.id}}` string.
+- **Post-launch** (within the first hour of real traffic): query `pocket-dating-coach`'s
+  `user_acquisition` table for the network just launched and confirm real rows are landing with
+  `utm_term`/`utm_id` populated, not the landing page's hardcoded default. `log-setup` isn't considered
+  closed until this has run once against live data.
 
 ## Read next
 
